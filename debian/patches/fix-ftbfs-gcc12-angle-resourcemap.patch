@@ -1,0 +1,32 @@
+Description: Fix ANGLE ResourceMap static_assert build failure with GCC 12
+ GCC 12 evaluates static_assert(kNeedsLock) in both branches of the
+ if constexpr (kAdditionalFlatResourcesSize > 0) statement, including the
+ discarded branch where kAdditionalFlatResourcesSize == 0, producing
+ "static assertion failed" for every ResourceMap instantiation.
+ .
+ The class invariant guarantees kAdditionalFlatResourcesSize > 0 implies
+ kNeedsLock == true (see the trait table at the top of the file), so
+ asserting the disjunction is semantically equivalent and compiles under
+ GCC 12.
+ .
+ UOS webkit2gtk 2.54.0-1~deb13u2deepin3 carries an equivalent fix
+ ("fix build failure with GCC 12 (ANGLE ResourceMap)"); this ports it to
+ the unified 2.54.3 tree.
+Author: ut005769@uniontech.com
+Forwarded: no
+Last-Update: 2026-11-25
+---
+--- a/Source/ThirdParty/ANGLE/src/libANGLE/ResourceMap.h
++++ b/Source/ThirdParty/ANGLE/src/libANGLE/ResourceMap.h
+@@ -460,7 +460,10 @@
+     {
+         // This should only possible when lock is needed. Otherwise we could just grow
+         // mFlatResources.
+-        static_assert(kNeedsLock);
++        // GCC 12 workaround: static_assert(kNeedsLock) is evaluated in both branches of
++        // if constexpr, failing when kAdditionalFlatResourcesSize == 0. The invariant
++        // kAdditionalFlatResourcesSize > 0 implies kNeedsLock makes this equivalent.
++        static_assert(kAdditionalFlatResourcesSize == 0 || kNeedsLock);
+         if (handle < kLocklessFlatResourcesLimit)
+         {
+             ResourceType **additionalResources =
