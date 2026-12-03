@@ -1,12 +1,12 @@
 From: Alberto Garcia <berto@igalia.com>
 Subject: Fix FTBFS in sh4
 Forwarded: no
-Index: webkitgtk/Source/bmalloc/libpas/src/libpas/pas_utils.h
+Index: webkit2gtk-2.54.3/Source/bmalloc/libpas/src/libpas/pas_utils.h
 ===================================================================
---- webkitgtk.orig/Source/bmalloc/libpas/src/libpas/pas_utils.h
-+++ webkitgtk/Source/bmalloc/libpas/src/libpas/pas_utils.h
-@@ -948,6 +948,25 @@ static inline uintptr_t pas_pair_high(pa
-     return pair.high;
+--- webkit2gtk-2.54.3.orig/Source/bmalloc/libpas/src/libpas/pas_utils.h
++++ webkit2gtk-2.54.3/Source/bmalloc/libpas/src/libpas/pas_utils.h
+@@ -967,6 +967,25 @@ static inline uintptr_t pas_pair_high(pa
+     return pair >> 32;
  }
  
 +#elif defined(__sh__)
