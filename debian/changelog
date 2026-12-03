@@ -1,3 +1,26 @@
+wpewebkit (2.54.3-1deepin2) unstable; urgency=medium
+
+  * Unify webkitgtk + wpewebkit packaging into a single source package
+    (Plan A from the unified-source investigation).
+  * Source tree: replace upstream wpewebkit orig with the unified orig
+    (webkitgtk 2.54.3 base + 55 WPE-only files from wpewebkit 2.54.3).
+  * debian/rules: three-build layout (build-gtk3 / build-gtk4 / build-wpe),
+    compiler fixed to GCC 12 (UOS clang 17 fails on C++20 concepts),
+    merged arch-specific tuning from the previous wpewebkit rules
+    (sh4/x32/armhf memory flags, arm64 branch protection, alpha large-data).
+  * debian/control: add GTK3 (4.1 API) and GTK4 (6.0 API) package sections
+    matching the current UOS archive (18 binary packages total, binary names
+    unchanged); drop libwpewebkit-doc (documentation build disabled).
+  * debian/patches: merge series (11 patches) - keep UOS sw64 support,
+    GCC12 ANGLE ResourceMap fix, GTK 4.18 setCursor fix, nvidia-dmabuf
+    disable; add upstream clang-17 CSS concepts fix.
+  * debian/not-installed: merge GTK4 jsc + WPE mimalloc/introspection
+    exclusions.
+  * Add README.source documenting the unified orig synthesis and all
+    packaging decisions.
+
+ -- zhanghongyuan <zhanghongyuan@uniontech.com>  Tue, 02 Dec 2026 11:30:00 +0800
+
 wpewebkit (2.54.3-1deepin1) unstable; urgency=medium
 
   * Fix FTBFS with clang 17.
