@@ -1,0 +1,23 @@
+Description: Fix GTK4 (6.0 API) build with GTK < 4.22: assignment to const sk_sp
+ In webkitWebViewBaseSetCursor(), the "#else" branch taken when
+ GTK_CHECK_VERSION(4, 22, 0) is false (UOS ships GTK 4.18.6) assigns
+ through the const reference returned by NativeImage::platformImage(),
+ producing "passing 'const sk_sp<SkImage>' as 'this' argument discards
+ qualifiers" at WebKitWebViewBase.cpp:3849 and breaking the 6.0 API build.
+ Copy the sk_sp into a local mutable variable instead; the GTK >= 4.22
+ callback branch and the GTK3 (4.1 API) path are unaffected. This matches
+ upstream main, where the same line already reads
+ "auto platformImage = nativeImage->platformImage();".
+Forwarded: not-needed
+Applied-Upstream: https://github.com/WebKit/WebKit (main), 2025-11
+--- a/Source/WebKit/UIProcess/API/gtk/WebKitWebViewBase.cpp
++++ b/Source/WebKit/UIProcess/API/gtk/WebKitWebViewBase.cpp
+@@ -3820,7 +3820,7 @@
+ 
+     auto cursorScale = cursor.imageScaleFactor();
+     IntPoint effectiveHotSpot = determineHotSpot(cursor.image().get(), cursor.hotSpot()).scaled(1 / cursorScale);
+-    auto& platformImage = nativeImage->platformImage();
++    auto platformImage = nativeImage->platformImage();
+ 
+ #if USE(GTK4)
+     if (cursorScale != 1) {

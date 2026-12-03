@@ -1,4 +1,4 @@
-usr/lib/*/lib*.so.*
+usr/lib/*/libWPEWebKit-2.0.so.*
 usr/lib/*/wpe-webkit-2.0/*Process
 usr/lib/*/wpe-webkit-2.0/MiniBrowser
 usr/lib/*/wpe-webkit-2.0/injected-bundle

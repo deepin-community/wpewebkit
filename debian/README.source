@@ -1,0 +1,64 @@
+统一源码包说明（README.source）
+================================
+
+本仓库自 2.54.3-1deepin1 起采用统一源码包（方案 A）：
+单源码包 wpewebkit 同时构建 GTK3（4.1 API）、GTK4（6.0 API）、WPE（2.0 API）三条
+API 线，替代原 webkitgtk（GTK 线）+ wpewebkit（WPE 线）双源码包分离维护。二进制包名与现网保持一致，依赖方无感。
+
+统一 orig 的合成方法
+--------------------
+
+上游对同一版本打两个 tag（webkitgtk-2.54.3 / wpewebkit-2.54.3），两个官方 tarball
+的共享文件（约 3.6 万个）字节级 100% 相同；差异仅为 wpewebkit 独有的 55 个
+WPE 相关文件/目录（WPEPlatform/wpe 平台后端、libwpe 集成层、PlatformWPE.cmake
+构建入口、Tools/wpe、Documentation/wpe-* 等）。
+
+合成规则：以官方 webkitgtk orig 为基底，叠加官方 wpewebkit orig 的 55 个独有文件。
+
+  1. 官方 webkitgtk-2.54.3.tar.xz 解包为基底
+     （https://webkitgtk.org/releases/webkitgtk-2.54.3.tar.xz）
+  2. 官方 wpewebkit-2.54.3.tar.xz 解包，diff -rq 提取独有项（55 项）
+  3. 将独有项按原路径拷入基底，重新打包为统一 orig（本仓库采用，文件名 wpewebkit_2.54.3.orig.tar.xz）
+
+校验和（sha256）：
+
+  统一 orig（随源包命名为 wpewebkit_2.54.3.orig.tar.xz；
+  含仓库的 .github CI 配置，不含 debian/）
+    408618be7d4a50692ced2af65341711e216d05ce36cc0d43cd2512f5f69a8898
+  wpewebkit_2.54.3.orig.tar.xz（官方 WPE orig）
+    787afd32ae23eac061621465390f44a462e874a9ebaba0b65521d7237fa8a5e4
+
+注：git 仓库的 .github/workflows 与统一 orig 相比缺少 call-build-deb.yml 与
+call-build-tag.yml 两个文件（个人 token 无 workflow scope 无法推送新增
+workflow 文件），由维护者推送时补入；校验和以完整 orig 为准。
+
+后续版本升级：跟随上游 2.54.x 稳定分支节奏，每次双 tag 合成统一 orig，
+一次升级覆盖全部三条 API 线。
+
+补丁说明
+--------
+
+debian/patches 共 10 个：
+  - 多架构 FTBFS 修复：riscv64 / x32（含 Gigacage）/ 32bit / hurd
+    （sh4 由 32bit 补丁的 __SIZEOF_POINTER__ == 4 分支覆盖，跟随 Debian 2.54.3
+    移除独立的 fix-ftbfs-sh4）
+  - no-must-tail：alpha / hppa / sh4 / m68k 关闭 musttail
+  - disable-nvidia-dmabuf：NVIDIA dmabuf 渲染路径禁用
+  - fix-ftbfs-gcc12-angle-resourcemap：ANGLE ResourceMap GCC12 static_assert
+  - fix-gtk4-setcursor-const-sksp：GTK < 4.22（UOS 4.18.6）下 6.0 API setCursor
+    对 const sk_sp 赋值编译错误（对齐 upstream main）
+  - 0001-deepin-sw_64-support：sw64 架构支持（自 master 回迁）
+
+注：master 曾有的 fix-eclipse-crash / fix-web-process-abort /
+fix-ftbfs-gcc12-layoutrect-constexpr 三个补丁，其修复内容已被上游 2.54.3
+纳入，无需保留。
+
+构建开关（debian/rules）
+------------------------
+
+  ENABLE_GTK3=YES   -> build-gtk3，产出 4.1 API 全线
+  ENABLE_GTK4=YES   -> build-gtk4，产出 6.0 API 全线（UOS 仓库已有 6.0 消费链）
+  ENABLE_WPE=YES    -> build-wpe，产出 WPE 2.0 API + QtWPE（Qt6 QML 绑定）
+
+实验基线：amd64 全量构建 8916 目标，产出 27 个 .deb（18 个二进制包 +
+9 个 dbgsym），元数据/文件清单与现网 2.54.0 逐项对照一致。

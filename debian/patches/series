@@ -1,5 +1,10 @@
 fix-ftbfs-riscv64.patch
 fix-ftbfs-x32.patch
-fix-ftbfs-sh4.patch
+fix-ftbfs-32bit.patch
+fix-ftbfs-hurd.patch
 no-must-tail.patch
 fix-ftbfs-clang-constraint-redeclaration.patch
+disable-nvidia-dmabuf.patch
+fix-ftbfs-gcc12-angle-resourcemap.patch
+fix-gtk4-setcursor-const-sksp.patch
+0001-deepin-sw_64-support.diff
