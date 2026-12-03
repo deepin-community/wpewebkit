@@ -1,0 +1,5 @@
+usr/lib/*/libwebkitgtk-6.0.so.*
+usr/lib/*/webkitgtk-6.0/*Process
+usr/lib/*/webkitgtk-6.0/MiniBrowser
+usr/lib/*/webkitgtk-6.0/injected-bundle
+usr/share/locale/*/LC_MESSAGES/WebKitGTK-6.0.mo
