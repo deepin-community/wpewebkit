@@ -1,3 +1,4 @@
+usr/lib/*/webkitgtk-6.0/jsc
 usr/include/mimalloc-*
 usr/lib/*/cmake/mimalloc-*
 usr/lib/*/girepository-1.0/*.typelib
