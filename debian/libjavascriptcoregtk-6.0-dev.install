@@ -1,0 +1,4 @@
+usr/include/webkitgtk-6.0/jsc/
+usr/lib/*/libjavascriptcoregtk-6.0.so
+usr/lib/*/pkgconfig/javascriptcoregtk-6.0.pc
+usr/share/gir-1.0/JavaScriptCore-6.0.gir usr/share/gir-1.0/

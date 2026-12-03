@@ -1,45 +1,46 @@
 #!/usr/bin/make -f
+# UOS unified webkit2gtk: single source package -> gtk3 (4.1 API) + gtk4 (6.0 API) + wpe (2.0 API)
+# GTK4 build enabled (ENABLE_GTK4=YES): 6.0 API packages already in UOS archive
+# (evolution-data-server chain), cannot be dropped.
+# Compiler: GCC 12 (UOS clang 17 fails on 2.54.x C++20 concepts; Debian uses 19+)
 
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all optimize=-lto
 
 include /usr/share/dpkg/architecture.mk
 include /usr/share/dpkg/buildflags.mk
 
+ENABLE_GTK3=YES
+ENABLE_GTK4=YES
+ENABLE_WPE=YES
+
 EXTRA_DH_ARGUMENTS =
-EXTRA_CMAKE_ARGUMENTS = -DPORT=WPE \
+EXTRA_CMAKE_ARGUMENTS = \
 	   -DCMAKE_INSTALL_LIBEXECDIR=lib/$(DEB_HOST_MULTIARCH) \
 	   -DCMAKE_C_FLAGS_RELEASE="" \
 	   -DCMAKE_C_FLAGS_DEBUG="" \
 	   -DCMAKE_CXX_FLAGS_RELEASE="" \
 	   -DCMAKE_CXX_FLAGS_DEBUG="" \
 	   -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
-	   -DENABLE_WPE_QT_API=OFF \
-	   -DENABLE_MINIBROWSER=ON \
-	   -DUSE_LIBBACKTRACE=OFF
+	   -DUSE_LIBBACKTRACE=OFF \
+	   -DCMAKE_C_COMPILER=gcc-12 \
+	   -DCMAKE_CXX_COMPILER=g++-12
 DH_GENCONTROL_ARGS =
 
-# Skia strongly recommends using clang
-# https://skia.org/docs/user/build/#supported-and-preferred-compilers
-ifneq (,$(filter $(DEB_HOST_ARCH),amd64 arm64 armel i386 ppc64el riscv64))
-	EXTRA_CMAKE_ARGUMENTS += \
-	   -DCMAKE_C_COMPILER=clang \
-	   -DCMAKE_CXX_COMPILER=clang++
-endif
-
-# The armhf build fails with clang 20 and 21
-# https://bugs.webkit.org/show_bug.cgi?id=290167
-ifneq (,$(filter $(DEB_HOST_ARCH),armhf))
-	EXTRA_CMAKE_ARGUMENTS += \
-	   -DCMAKE_C_COMPILER=clang-22 \
-	   -DCMAKE_CXX_COMPILER=clang++-22
+# Sysprof capture on available architectures
+ifneq (,$(filter amd64 arm64 armel armhf i386 ppc64el riscv64 loong64 sh4,$(DEB_HOST_ARCH)),)
+	EXTRA_CMAKE_ARGUMENTS += -DUSE_SYSPROF_CAPTURE=ON
+else
+	EXTRA_CMAKE_ARGUMENTS += -DUSE_SYSPROF_CAPTURE=OFF
 endif
 
 # The WebKit build scripts look at the CPU to detect the architecture.
-# This is a problem if we e.g. build for i386 on an amd64 machine.
-# Forcing a 32-bit build solves this.
 ifeq ($(DEB_HOST_ARCH_BITS),32)
 	EXTRA_CMAKE_ARGUMENTS += -DFORCE_32BIT=ON
 endif
+
+# Reduce debug info size (WebKit debug packages are huge)
+CFLAGS := $(CFLAGS:-g=-g1)
+CXXFLAGS := $(CXXFLAGS:-g=-g1)
 
 # Sacrifice speed in order to make it more likely resource limits
 # won't be hit.
@@ -61,14 +62,6 @@ ifneq (,$(filter $(DEB_HOST_ARCH),armhf x32))
 	CPPFLAGS += --param ggc-min-expand=10
 endif
 
-# This is only for testing, it should not be enabled in release builds
-# EXTRA_CMAKE_ARGUMENTS += -DENABLE_SWIFT_DEMO_URI_SCHEME=ON
-
-# The debug packages produced by webkit are huge and cause problems in
-# most buildds. Use -g1 in all architectures to make them smaller.
-CFLAGS := $(CFLAGS:-g=-g1)
-CXXFLAGS := $(CXXFLAGS:-g=-g1)
-
 # https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=949621
 LDFLAGS += -Wl,--reduce-memory-overheads
 
@@ -88,14 +81,6 @@ ifneq (,$(filter noopt,$(DEB_BUILD_OPTIONS)))
 	CPPFLAGS += -DRELEASE_WITHOUT_OPTIMIZATIONS
 endif
 
-ifeq (,$(filter %-doc,$(shell dh_listpackages)))
-	EXTRA_CMAKE_ARGUMENTS += -DENABLE_DOCUMENTATION=OFF -DENABLE_INTROSPECTION=OFF
-else ifneq (,$(filter nodoc,$(DEB_BUILD_OPTIONS)))
-	EXTRA_CMAKE_ARGUMENTS += -DENABLE_DOCUMENTATION=OFF -DENABLE_INTROSPECTION=OFF
-else
-	EXTRA_CMAKE_ARGUMENTS += -DENABLE_DOCUMENTATION=ON
-endif
-
 ifneq (,$(filter debug,$(DEB_BUILD_OPTIONS)))
 	EXTRA_CMAKE_ARGUMENTS += -DCMAKE_BUILD_TYPE=Debug
 else
@@ -103,42 +88,74 @@ else
 	CPPFLAGS += -DNDEBUG -DG_DISABLE_CAST_CHECKS
 endif
 
+# Bubblewrap sandbox on Linux architectures
 ifneq (,$(filter $(DEB_HOST_ARCH),amd64 arm64 armel armhf i386 ppc64el riscv64 loong64 x32))
 	EXTRA_CMAKE_ARGUMENTS += -DENABLE_BUBBLEWRAP_SANDBOX=ON
 	DH_GENCONTROL_ARGS += -Vbwrap:Depends="bubblewrap (>= 0.3.1), xdg-dbus-proxy"
+	DH_GENCONTROL_ARGS += -Vbwrap:Recommends="xdg-desktop-portal-gtk"
 else
 	EXTRA_CMAKE_ARGUMENTS += -DENABLE_BUBBLEWRAP_SANDBOX=OFF
 endif
 
+# Disable builds we don't want
+ifneq ($(ENABLE_GTK3),YES)
+	GTK3_BUILD = @:
+	EXTRA_DH_ARGUMENTS += -Nlibjavascriptcoregtk-bin -Nwebkitgtk-webdriver
+endif
+ifneq ($(ENABLE_GTK4),YES)
+	GTK4_BUILD = @:
+endif
+ifneq ($(ENABLE_WPE),YES)
+	WPE_BUILD = @:
+	EXTRA_DH_ARGUMENTS += -Nlibwpewebkit-2.0-1 -Nlibwpewebkit-2.0-dev -Nwpewebkit-webdriver -Nlibqtwpe0 -Nlibqtwpe-dev
+endif
+
 %:
-	dh $@ --buildsystem=cmake+ninja $(EXTRA_DH_ARGUMENTS)
+	dh $@ --with gir --buildsystem=cmake+ninja $(EXTRA_DH_ARGUMENTS)
 
 override_dh_gencontrol:
 	dh_gencontrol -- $(DH_GENCONTROL_ARGS)
 
 override_dh_auto_configure:
-	dh_auto_configure -- $(EXTRA_CMAKE_ARGUMENTS)
+	$(GTK3_BUILD) dh_auto_configure -Bbuild-gtk3 -- \
+		-DPORT=GTK -DUSE_GTK4=OFF -DENABLE_DOCUMENTATION=OFF -DENABLE_MINIBROWSER=ON \
+		$(EXTRA_CMAKE_ARGUMENTS)
+	$(GTK4_BUILD) dh_auto_configure -Bbuild-gtk4 -- \
+		-DPORT=GTK -DENABLE_DOCUMENTATION=OFF -DENABLE_WEBDRIVER=OFF \
+		$(EXTRA_CMAKE_ARGUMENTS)
+	$(WPE_BUILD) dh_auto_configure -Bbuild-wpe -- \
+		-DPORT=WPE -DENABLE_WPE_QT_API=ON -DENABLE_MINIBROWSER=ON -DENABLE_DOCUMENTATION=OFF -DENABLE_INTROSPECTION=OFF \
+		$(EXTRA_CMAKE_ARGUMENTS)
 
-override_dh_auto_clean: debian/control
-	dh_auto_clean
+override_dh_auto_build:
+	$(GTK3_BUILD) dh_auto_build -Bbuild-gtk3
+	$(GTK4_BUILD) dh_auto_build -Bbuild-gtk4
+	$(WPE_BUILD) dh_auto_build -Bbuild-wpe
+
+override_dh_auto_install:
+	$(GTK3_BUILD) dh_auto_install -Bbuild-gtk3
+	$(GTK4_BUILD) dh_auto_install -Bbuild-gtk4
+	$(WPE_BUILD) dh_auto_install -Bbuild-wpe
+
+override_dh_auto_clean:
+	$(GTK3_BUILD) dh_auto_clean -Bbuild-gtk3
+	$(GTK4_BUILD) dh_auto_clean -Bbuild-gtk4
+	$(WPE_BUILD) dh_auto_clean -Bbuild-wpe
 	find Source Tools -type f -name "*.pyc" -exec rm {} \;
 	find Source Tools -depth -type d -name __pycache__ -exec rmdir {} \;
 
-# Create dummy doc directories in case the "nodoc" build option is set.
-override_dh_install-indep:
-	mkdir -p debian/tmp/usr/share/doc/wpe-webkit-2.0
-	touch debian/tmp/usr/share/doc/wpe-webkit-2.0/index.html
-	mkdir -p debian/tmp/usr/share/doc/wpe-web-process-extension-2.0
-	touch debian/tmp/usr/share/doc/wpe-web-process-extension-2.0/index.html
-	mkdir -p debian/tmp/usr/share/doc/wpe-javascriptcore-2.0
-	touch debian/tmp/usr/share/doc/wpe-javascriptcore-2.0/index.html
-	dh_install -i
-	jdupes -rl debian/libwpewebkit-doc/usr
+override_dh_makeshlibs:
+	$(GTK3_BUILD) dh_makeshlibs -plibwebkit2gtk-4.1-0 -Xinjected-bundle
+	$(GTK3_BUILD) dh_makeshlibs -plibjavascriptcoregtk-4.1-0 -VNone
+	$(GTK4_BUILD) dh_makeshlibs -plibwebkitgtk-6.0-4 -Xinjected-bundle
+	$(GTK4_BUILD) dh_makeshlibs -plibjavascriptcoregtk-6.0-1 -VNone
+	$(WPE_BUILD) dh_makeshlibs -plibwpewebkit-2.0-1 -Xinjected-bundle
+	dh_makeshlibs -plibqtwpe0 -Xqt6
 
 override_dh_shlibdeps:
 	dh_shlibdeps -XMiniBrowser
 
-# Release tarballs don't ship the files needed to run tests
+# WebKit release tarballs don't ship the files needed to run tests
 override_dh_auto_test:
 
 # dwz breaks the build (#1016936 and #1081000)

@@ -1,55 +1,314 @@
 Source: wpewebkit
-Section: libs
-Maintainer: Debian WebKit Maintainers <pkg-webkit-maintainers@lists.alioth.debian.org>
-Uploaders: Alberto Garcia <berto@igalia.com>
-Build-Depends: dpkg-dev (>= 1.22.5), debhelper-compat (= 13),
+Section: web
+Maintainer: UOS WebKit Maintainers <kernel@uniontech.com>
+Build-Depends: debhelper-compat (= 13),
                architecture-is-little-endian,
-               bubblewrap [amd64 arm64 armel armhf i386 ppc64el riscv64 loong64 x32],
-               xdg-dbus-proxy [amd64 arm64 armel armhf i386 ppc64el riscv64 loong64 x32],
-               libseccomp-dev [amd64 arm64 armel armhf i386 ppc64el riscv64 loong64 x32],
-               clang [amd64 arm64 armel i386 ppc64el riscv64],
-               clang-22 [armhf],
+               bubblewrap,
+               xdg-dbus-proxy,
+               libseccomp-dev,
                cmake (>= 3.20),
                flite1-dev,
                gperf,
-               libatk-bridge2.0-dev,
-               libatk1.0-dev,
-               libavif-dev,
-               libcairo2-dev,
-               libenchant-2-dev,
-               libepoxy-dev,
-               libgbm-dev,
-               libgcrypt20-dev,
-               libgstreamer-plugins-bad1.0-dev,
-               libgstreamer-plugins-base1.0-dev,
-               libgstreamer1.0-dev,
+               bison,
+               flex,
+               ruby:native,
+               unifdef,
+               ninja-build,
+               gobject-introspection,
+               libgirepository1.0-dev,
+               libglib2.0-dev,
                libharfbuzz-dev,
-               libhyphen-dev,
+               libcairo2-dev,
+               libdrm-dev,
+               libfontconfig-dev,
+               libfreetype-dev,
                libicu-dev,
-               libinput-dev,
-               libjpeg-dev,
+               libgcrypt20-dev,
+               libgtk-3-dev,
+               libhyphen-dev,
                libjxl-dev,
                liblcms2-dev,
-               libopenjp2-7-dev,
+               libmanette-0.2-dev,
                libsoup-3.0-dev,
+               libsysprof-capture-4-dev,
+               libxslt1-dev,
+               libxml2-dev,
+               libxml2-utils,
                libsqlite3-dev,
                libsystemd-dev,
                libtasn1-6-dev,
-               libwayland-dev,
+               libgudev-1.0-dev,
+               libsecret-1-dev,
+               libenchant-2-dev,
+               libavif-dev,
+               libjpeg-dev,
+               libopenjp2-7-dev,
+               libpng-dev,
                libwebp-dev,
+               libxt-dev,
+               libegl-dev,
+               libgl-dev,
+               libgles-dev,
+               libepoxy-dev,
+               libgbm-dev,
+               libinput-dev,
+               libwayland-dev,
                libwpe-1.0-dev,
                libwpebackend-fdo-1.0-dev,
-               libxml2-utils,
-               libxslt1-dev,
-               ninja-build,
-               ruby:native,
-               unifdef,
-               wayland-protocols
-Build-Depends-Indep: gi-docgen, gobject-introspection, jdupes
+               wayland-protocols,
+               libatk1.0-dev,
+               libatk-bridge2.0-dev,
+               qt6-base-dev (>= 6.4),
+               qt6-declarative-dev (>= 6.4)
 Standards-Version: 4.7.4
-Vcs-Browser: https://salsa.debian.org/webkit-team/webkit
-Vcs-Git: https://salsa.debian.org/webkit-team/webkit.git -b wpe/unstable
-Homepage: https://wpewebkit.org/
+Homepage: https://webkitgtk.org/
+
+Package: libjavascriptcoregtk-bin
+Section: interpreters
+Architecture: any
+Pre-Depends: ${misc:Pre-Depends}
+Depends: libjavascriptcoregtk-4.1-0 (= ${binary:Version}),
+         ${shlibs:Depends},
+         ${misc:Depends}
+Description: JavaScript engine library from WebKitGTK - command-line interpreter
+ JavaScriptCore is the JavaScript engine used in WebKit.
+ .
+ This package provides jsc, a command-line JavaScript interpreter.
+
+Package: webkitgtk-webdriver
+Architecture: any
+Pre-Depends: ${misc:Pre-Depends}
+Depends: libwebkit2gtk-4.1-0 (= ${binary:Version}),
+         ${shlibs:Depends},
+         ${misc:Depends}
+Description: WebKitGTK WebDriver support
+ WebKit is a web content engine, derived from KHTML and KJS from KDE.
+ .
+ This package provides the WebDriver service implementation for
+ WebKitGTK.
+
+Package: libjavascriptcoregtk-4.1-0
+Section: libs
+Architecture: any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${shlibs:Depends},
+         ${misc:Depends}
+Description: JavaScript engine library from WebKitGTK
+ JavaScriptCore is the JavaScript engine used in WebKit.
+ .
+ This build comes from the GTK port of WebKit (API version 4.1).
+ .
+ This package contains the shared libraries.
+
+Package: libjavascriptcoregtk-4.1-dev
+Section: libdevel
+Architecture: any
+Multi-Arch: same
+Depends: libjavascriptcoregtk-4.1-0 (= ${binary:Version}),
+         libglib2.0-dev,
+         ${misc:Depends}
+Description: JavaScript engine library from WebKitGTK - development files
+ JavaScriptCore is the JavaScript engine used in WebKit.
+ .
+ This build comes from the GTK port of WebKit (API version 4.1).
+ .
+ This package contains the development files.
+
+Package: gir1.2-javascriptcoregtk-4.1
+Section: introspection
+Architecture: any
+Multi-Arch: same
+Depends: libjavascriptcoregtk-4.1-0 (= ${binary:Version}),
+         ${gir:Depends},
+         ${misc:Depends}
+Provides: ${gir:Provides}
+Description: JavaScript engine library from WebKitGTK - GObject introspection data
+ JavaScriptCore is the JavaScript engine used in WebKit.
+ .
+ This build comes from the GTK port of WebKit (API version 4.1).
+ .
+ This package contains the introspection data.
+
+Package: libwebkit2gtk-4.1-0
+Section: libs
+Architecture: any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: libjavascriptcoregtk-4.1-0 (= ${binary:Version}),
+         gstreamer1.0-plugins-base,
+         gstreamer1.0-plugins-good,
+         libgles2,
+         bubblewrap (>= 0.3.1),
+         xdg-dbus-proxy,
+         ${shlibs:Depends},
+         ${misc:Depends}
+Recommends: gstreamer1.0-gl,
+            libgl1-mesa-dri,
+            gstreamer1.0-libav,
+            gstreamer1.0-plugins-bad
+Description: Web content engine library for GTK
+ WebKit is a web content engine, derived from KHTML and KJS from KDE.
+ .
+ WebKitGTK is a WebKit port designed to be used in GTK applications.
+ This build provides version 4.1 of the API and uses the GTK 3 widget
+ toolkit.
+ .
+ This package contains the shared libraries.
+
+Package: libwebkit2gtk-4.1-dev
+Section: libdevel
+Architecture: any
+Depends: libwebkit2gtk-4.1-0 (= ${binary:Version}),
+         libgtk-3-dev,
+         libsoup-3.0-dev,
+         libjavascriptcoregtk-4.1-dev (= ${binary:Version}),
+         ${misc:Depends}
+Description: Web content engine library for GTK - development files
+ WebKit is a web content engine, derived from KHTML and KJS from KDE.
+ .
+ WebKitGTK is a WebKit port designed to be used in GTK applications.
+ This build provides version 4.1 of the API and uses the GTK 3 widget
+ toolkit.
+ .
+ This package contains the development files.
+
+Package: gir1.2-webkit2-4.1
+Section: introspection
+Architecture: any
+Multi-Arch: same
+Depends: libwebkit2gtk-4.1-0 (= ${binary:Version}),
+         ${gir:Depends},
+         ${misc:Depends}
+Provides: ${gir:Provides}
+Description: Web content engine library for GTK - GObject introspection data
+ WebKit is a web content engine, derived from KHTML and KJS from KDE.
+ .
+ This package contains introspection data for the GTK port (API 4.1).
+
+Package: libjavascriptcoregtk-6.0-1
+Section: libs
+Architecture: any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${shlibs:Depends},
+         ${misc:Depends}
+Description: JavaScript engine library from WebKitGTK
+ JavaScriptCore is the JavaScript engine used in WebKit.
+ .
+ This build comes from the GTK port of WebKit (API version 6.0).
+ .
+ This package contains the shared libraries.
+
+Package: libjavascriptcoregtk-6.0-dev
+Section: libdevel
+Architecture: any
+Multi-Arch: same
+Provides: gir1.2-javascriptcore-6.0-dev (= ${binary:Version})
+Depends: libjavascriptcoregtk-6.0-1 (= ${binary:Version}),
+         libglib2.0-dev,
+         gir1.2-gobject-2.0-dev,
+         gir1.2-javascriptcoregtk-6.0 (= ${binary:Version}),
+         ${misc:Depends}
+Description: JavaScript engine library from WebKitGTK - development files
+ JavaScriptCore is the JavaScript engine used in WebKit.
+ .
+ This build comes from the GTK port of WebKit (API version 6.0).
+ .
+ This package contains the development files.
+
+Package: libwebkitgtk-6.0-4
+Section: libs
+Architecture: any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: libjavascriptcoregtk-6.0-1 (= ${binary:Version}),
+         gstreamer1.0-plugins-base,
+         gstreamer1.0-plugins-good,
+         libgles2,
+         bubblewrap (>= 0.3.1),
+         xdg-dbus-proxy,
+         ${shlibs:Depends},
+         ${misc:Depends}
+Recommends: gstreamer1.0-gl,
+            libgl1-mesa-dri,
+            gstreamer1.0-libav,
+            gstreamer1.0-plugins-bad
+Description: Web content engine library for GTK
+ WebKit is a web content engine, derived from KHTML and KJS from KDE.
+ .
+ WebKitGTK is a WebKit port designed to be used in GTK applications.
+ This build provides version 6.0 of the API and uses the GTK 4 widget
+ toolkit.
+ .
+ This package contains the shared libraries.
+
+Package: libwebkitgtk-6.0-dev
+Section: libdevel
+Architecture: any
+Provides: gir1.2-webkit-6.0-dev (= ${binary:Version}),
+          gir1.2-webkitwebprocessextension-6.0-dev (= ${binary:Version})
+Depends: libwebkitgtk-6.0-4 (= ${binary:Version}),
+         libgtk-4-dev,
+         libsoup-3.0-dev,
+         libjavascriptcoregtk-6.0-dev (= ${binary:Version}),
+         gir1.2-gtk-4.0-dev,
+         gir1.2-soup-3.0-dev,
+         gir1.2-webkit-6.0 (= ${binary:Version}),
+         ${misc:Depends}
+Description: Web content engine library for GTK - development files
+ WebKit is a web content engine, derived from KHTML and KJS from KDE.
+ .
+ WebKitGTK is a WebKit port designed to be used in GTK applications.
+ This build provides version 6.0 of the API and uses the GTK 4 widget
+ toolkit.
+ .
+ This package contains the development files.
+
+Package: gir1.2-webkit-6.0
+Section: introspection
+Architecture: any
+Multi-Arch: same
+Depends: libwebkitgtk-6.0-4 (= ${binary:Version}),
+         ${gir:Depends},
+         ${misc:Depends}
+Provides: ${gir:Provides}
+Description: Web content engine library for GTK - GObject introspection data
+ WebKit is a web content engine, derived from KHTML and KJS from KDE.
+ .
+ This package contains introspection data for the GTK port (API 6.0).
+
+Package: gir1.2-javascriptcoregtk-6.0
+Section: introspection
+Architecture: any
+Multi-Arch: same
+Depends: libjavascriptcoregtk-6.0-1 (= ${binary:Version}),
+         ${gir:Depends},
+         ${misc:Depends}
+Provides: ${gir:Provides}
+Description: JavaScript engine library from WebKitGTK - GObject introspection data
+ JavaScriptCore is the JavaScript engine used in WebKit.
+ .
+ This package contains introspection data for the JavaScriptCore library
+ (API 6.0).
+
+Package: libwpewebkit-2.0-1
+Section: libs
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${shlibs:Depends},
+         ${misc:Depends}
+Description: Web content engine for embedded devices
+ WebKit is a modern web engine that is able to display content such as
+ HTML, SVG, XML, and others.
+ .
+ WPE WebKit is a WebKit port optimized for embedded devices and,
+ unlike the GTK port, it does not depend on any particular UI toolkit.
+ This build provides version 2.0 of the API and uses libsoup v3 for
+ the networking stack.
+ .
+ This package contains the shared libraries.
 
 Package: libwpewebkit-2.0-dev
 Section: libdevel
@@ -60,44 +319,15 @@ Depends: libwpewebkit-2.0-1 (= ${binary:Version}),
          libsoup-3.0-dev,
          libwpe-1.0-dev,
          ${misc:Depends}
-Suggests: libwpewebkit-doc
 Description: Web content engine for embedded devices - development files
  WebKit is a modern web engine that is able to display content such as
- HTML, SVG, XML, and others. It also supports DOM, XMLHttpRequest,
- XSLT, CSS, JavaScript/ECMAScript and more.
+ HTML, SVG, XML, and others.
  .
- WPE WebKit is a WebKit port optimized for embedded devices and,
- unlike the GTK port, it does not depend on any particular UI toolkit
- and can be adapted to different use cases. It is designed with
- hardware acceleration in mind, leveraging common 3D graphics APIs for
- best performance.
- .
+ WPE WebKit is a WebKit port optimized for embedded devices.
  This build provides version 2.0 of the API and uses libsoup v3 for
  the networking stack.
  .
  This package contains the development files.
-
-Package: libwpewebkit-2.0-1
-Architecture: linux-any
-Multi-Arch: same
-Depends: ${shlibs:Depends}, ${misc:Depends},
-         ${bwrap:Depends}
-Suggests: libwpebackend-fdo-1.0-1
-Description: Web content engine for embedded devices
- WebKit is a modern web engine that is able to display content such as
- HTML, SVG, XML, and others. It also supports DOM, XMLHttpRequest,
- XSLT, CSS, JavaScript/ECMAScript and more.
- .
- WPE WebKit is a WebKit port optimized for embedded devices and,
- unlike the GTK port, it does not depend on any particular UI toolkit
- and can be adapted to different use cases. It is designed with
- hardware acceleration in mind, leveraging common 3D graphics APIs for
- best performance.
- .
- This build provides version 2.0 of the API and uses libsoup v3 for
- the networking stack.
- .
- This package contains the shared libraries.
 
 Package: wpewebkit-webdriver
 Architecture: linux-any
@@ -105,38 +335,23 @@ Section: web
 Depends: libwpewebkit-2.0-1 (= ${binary:Version}),
          ${shlibs:Depends},
          ${misc:Depends}
-Breaks: wpewebkit-driver (<< 2.44.2-2~)
-Replaces: wpewebkit-driver (<< 2.44.2-2~)
 Description: WPE WebKit WebDriver support
  WebKit is a modern web engine that is able to display content such as
- HTML, SVG, XML, and others. It also supports DOM, XMLHttpRequest,
- XSLT, CSS, JavaScript/ECMAScript and more.
+ HTML, SVG, XML, and others.
  .
- WPE WebKit is a WebKit port optimized for embedded devices and,
- unlike the GTK port, it does not depend on any particular UI toolkit
- and can be adapted to different use cases. It is designed with
- hardware acceleration in mind, leveraging common 3D graphics APIs for
- best performance.
- .
- This package provides the WebDriver service implementation.
+ This package provides the WebDriver service implementation for
+ WPE WebKit.
 
-Package: libwpewebkit-doc
-Build-Profiles: <!nodoc>
-Section: doc
-Architecture: all
-Multi-Arch: foreign
-Depends: ${misc:Depends}
-Breaks: libwpewebkit-1.0-doc (<< 2.42.5-2~)
-Replaces: libwpewebkit-1.0-doc (<< 2.42.5-2~)
-Description: Web content engine for embedded devices - documentation
- WebKit is a modern web engine that is able to display content such as
- HTML, SVG, XML, and others. It also supports DOM, XMLHttpRequest,
- XSLT, CSS, JavaScript/ECMAScript and more.
+Package: libqtwpe0
+Section: libs
+Architecture: any
+Multi-Arch: same
+Depends: libwpewebkit-2.0-1 (= ${binary:Version}),
+         ${shlibs:Depends},
+         ${misc:Depends}
+Description: Qt6 Quick bindings for WPE WebKit
+ WPE Qt API provides a QML plugin (org.wpewebkit.qtwpe) embedding the
+ WPE WebKit engine into Qt Quick applications.
  .
- WPE WebKit is a WebKit port optimized for embedded devices and,
- unlike the GTK port, it does not depend on any particular UI toolkit
- and can be adapted to different use cases. It is designed with
- hardware acceleration in mind, leveraging common 3D graphics APIs for
- best performance.
- .
- This package contains the documentation.
+ This package contains the QML plugin and its Qt6 bindings library.
+
