@@ -22,11 +22,15 @@ WPE 相关文件/目录（WPEPlatform/wpe 平台后端、libwpe 集成层、Plat
 
 校验和（sha256）：
 
-  统一 orig（本仓库源码树即其内容，随源包命名为 wpewebkit_2.54.3.orig.tar.xz；
+  统一 orig（随源包命名为 wpewebkit_2.54.3.orig.tar.xz；
   含仓库的 .github CI 配置，不含 debian/）
     408618be7d4a50692ced2af65341711e216d05ce36cc0d43cd2512f5f69a8898
   wpewebkit_2.54.3.orig.tar.xz（官方 WPE orig）
     787afd32ae23eac061621465390f44a462e874a9ebaba0b65521d7237fa8a5e4
+
+注：git 仓库的 .github/workflows 与统一 orig 相比缺少 call-build-deb.yml 与
+call-build-tag.yml 两个文件（个人 token 无 workflow scope 无法推送新增
+workflow 文件），由维护者推送时补入；校验和以完整 orig 为准。
 
 后续版本升级：跟随上游 2.54.x 稳定分支节奏，每次双 tag 合成统一 orig，
 一次升级覆盖全部三条 API 线。
@@ -35,7 +39,9 @@ WPE 相关文件/目录（WPEPlatform/wpe 平台后端、libwpe 集成层、Plat
 --------
 
 debian/patches 共 10 个：
-  - 多架构 FTBFS 修复：riscv64 / x32（含 Gigacage）/ 32bit / hurd / sh4
+  - 多架构 FTBFS 修复：riscv64 / x32（含 Gigacage）/ 32bit / hurd
+    （sh4 由 32bit 补丁的 __SIZEOF_POINTER__ == 4 分支覆盖，跟随 Debian 2.54.3
+    移除独立的 fix-ftbfs-sh4）
   - no-must-tail：alpha / hppa / sh4 / m68k 关闭 musttail
   - disable-nvidia-dmabuf：NVIDIA dmabuf 渲染路径禁用
   - fix-ftbfs-gcc12-angle-resourcemap：ANGLE ResourceMap GCC12 static_assert
