@@ -1,40 +1,16 @@
-wpewebkit (2.54.3-1deepin2) unstable; urgency=medium
+wpewebkit (2.54.5-1) unstable; urgency=medium
 
-  * Unify webkitgtk + wpewebkit packaging into a single source package
-    (Plan A from the unified-source investigation).
-  * Source tree: replace upstream wpewebkit orig with the unified orig
-    (webkitgtk 2.54.3 base + 55 WPE-only files from wpewebkit 2.54.3).
-  * debian/rules: three-build layout (build-gtk3 / build-gtk4 / build-wpe),
-    compiler fixed to GCC 12 (UOS clang 17 fails on C++20 concepts),
-    merged arch-specific tuning from the previous wpewebkit rules
-    (sh4/x32/armhf memory flags, arm64 branch protection, alpha large-data).
-  * debian/control: add GTK3 (4.1 API) and GTK4 (6.0 API) package sections
-    matching the current UOS archive (18 binary packages total, binary names
-    unchanged); drop libwpewebkit-doc (documentation build disabled).
-  * debian/patches: merge series (11 patches) - keep UOS sw64 support,
-    GCC12 ANGLE ResourceMap fix, GTK 4.18 setCursor fix, nvidia-dmabuf
-    disable; add upstream clang-17 CSS concepts fix.
-  * debian/not-installed: merge GTK4 jsc + WPE mimalloc/introspection
-    exclusions.
-  * Add README.source documenting the unified orig synthesis and all
-    packaging decisions.
+  * New upstream release.
 
- -- zhanghongyuan <zhanghongyuan@uniontech.com>  Tue, 02 Dec 2026 11:30:00 +0800
+ -- Alberto Garcia <berto@igalia.com>  Mon, 14 Dec 2026 10:00:54 +0100
 
-wpewebkit (2.54.3-1deepin1) unstable; urgency=medium
+wpewebkit (2.54.4-1) unstable; urgency=medium
 
-  * Fix FTBFS with clang 17.
-  * debian/patches:
-    - Add fix-ftbfs-clang-constraint-redeclaration.patch: forward declare
-      CSS::PrimitiveNumericOrKeyword before CSS::PrimitiveNumeric so that the
-      constrained friend declaration refers to an already declared template.
-      clang 17 rejects the out-of-line definition with "type constraint differs
-      in template redeclaration" when PrimitiveNumeric has already been
-      instantiated before that definition is seen, which is what happens in
-      unified builds (mirrors the existing forward declaration on the
-      WebCore::Style side).
+  * New upstream release.
+  * Use the default clang (23) instead of clang-22 on armhf
+    (Closes: #1155401).
 
- -- lichenggang <lichenggang@uniontech.com>  Fri, 27 Nov 2026 18:09:45 +0800
+ -- Alberto Garcia <berto@igalia.com>  Tue, 01 Dec 2026 15:15:56 +0100
 
 wpewebkit (2.54.3-1) unstable; urgency=medium
 
